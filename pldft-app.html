@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PLD/FT">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070b0f">
+<title>PLD/FT · Certificación CNBV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#070b0f;color:#d8d0c0;font-family:Georgia,serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(79,195,247,0.3);border-radius:2px}
+.hidden{display:none!important}
+
+/* TOP BAR */
+#topbar{position:sticky;top:0;z-index:100;background:#070b0f;border-bottom:1px solid rgba(255,255,255,0.07);padding:12px 16px;display:flex;align-items:center;gap:12px}
+#backBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 12px;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer}
+#topbar h1{font-size:15px;font-weight:bold;color:#f0e8d8;flex:1}
+#topbar .sub{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase}
+
+/* HOME MENU */
+#home{padding:20px 16px}
+.heroTitle{font-size:26px;color:#f0e8d8;font-weight:normal;line-height:1.2;margin-bottom:6px}
+.heroSub{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:24px}
+.menuCard{border-radius:16px;padding:22px;margin-bottom:14px;cursor:pointer;border:1px solid;transition:transform 0.15s;position:relative;overflow:hidden}
+.menuCard:active{transform:scale(0.98)}
+.menuCard .ico{font-size:30px;margin-bottom:10px;display:block}
+.menuCard .mt{font-size:17px;font-weight:bold;margin-bottom:5px}
+.menuCard .md{font-size:12px;line-height:1.5;opacity:0.7}
+.mc1{background:linear-gradient(135deg,#1a3a5c99,#1a3a5c44);border-color:#4fc3f733}
+.mc1 .mt{color:#81d4fa}
+.mc2{background:linear-gradient(135deg,#1a1a0d99,#1a1a0d44);border-color:#fff17633}
+.mc2 .mt{color:#fff176}
+.mc3{background:linear-gradient(135deg,#0d213799,#0d213744);border-color:#4fc3f733}
+.mc3 .mt{color:#4fc3f7}
+
+/* SEARCH */
+.searchbar{display:flex;gap:8px;padding:10px 16px}
+.searchbar input{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;color:#d8d0c0;font-size:13px;outline:none;font-family:Georgia,serif}
+.searchbar input::placeholder{color:rgba(255,255,255,0.3)}
+.searchbar button{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;color:rgba(255,255,255,0.5);font-size:12px;cursor:pointer}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:5px 12px;font-size:11px;color:rgba(255,255,255,0.5);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.chip.active{background:rgba(79,195,247,0.12);border-color:#4fc3f7;color:#4fc3f7}
+
+/* ===== FLASHCARDS ===== */
+#fcAreas{padding:16px}
+.areaCard{border-radius:16px;padding:20px;margin-bottom:12px;cursor:pointer;border:1px solid;transition:transform 0.15s}
+.areaCard:active{transform:scale(0.98)}
+.areaCard .ae{font-size:26px;margin-bottom:8px;display:block}
+.areaCard .at{font-size:15px;font-weight:bold;color:#f0e8d8;margin-bottom:4px;line-height:1.3}
+.areaCard .am{font-size:11px}
+.areaCard .bar{margin-top:10px;background:rgba(0,0,0,0.3);border-radius:3px;height:4px;overflow:hidden}
+.areaCard .barfill{height:100%;border-radius:3px;transition:width 0.5s}
+#fcStudy{padding:16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.fcTop{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,0.4)}
+.shuffleBtn{background:none;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 12px;color:rgba(255,255,255,0.5);font-size:11px;cursor:pointer}
+.shuffleBtn.on{background:rgba(79,195,247,0.15);border-color:#4fc3f7;color:#4fc3f7}
+.scene{width:100%;max-width:600px;height:340px;perspective:1200px;cursor:pointer}
+.cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1)}
+.cardInner.flip{transform:rotateY(180deg)}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.faceBack{transform:rotateY(180deg);overflow-y:auto}
+.tag{display:inline-block;border-radius:6px;padding:4px 10px;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px}
+.q{font-size:18px;line-height:1.5;color:#f0e8d8;flex:1;display:flex;align-items:center}
+.a{font-size:13px;line-height:1.65;color:#d4ccbc;flex:1;white-space:pre-line}
+.art{font-size:11px;opacity:0.6}
+.hint{font-size:11px;color:rgba(255,255,255,0.25);text-align:center}
+.doKnow{display:flex;gap:14px;width:100%;max-width:600px}
+.btnKnow{flex:1;padding:14px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:bold}
+.btnNo{background:rgba(239,154,154,0.15);border:1px solid #ef9a9a;color:#ef9a9a}
+.btnYes{background:rgba(105,240,174,0.15);border:1px solid #69f0ae;color:#69f0ae}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:400px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.15);cursor:pointer}
+.btnPrimary{background:linear-gradient(135deg,#4fc3f7,#0288d1);border:none;border-radius:10px;padding:13px 24px;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+.btnSec{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 24px;color:#e8e0d0;font-size:14px;cursor:pointer}
+
+/* QUIZ */
+#quiz{padding:20px 16px;max-width:600px;margin:0 auto}
+.qProg{display:flex;gap:5px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.qDot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.15)}
+.qDot.ok{background:#69f0ae}.qDot.bad{background:#ef9a9a}
+.qMeta{text-align:center;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:0.1em;margin-bottom:8px}
+.qText{text-align:center;font-size:19px;line-height:1.5;color:#f0e8d8;margin-bottom:26px}
+.qOpts{display:flex;flex-direction:column;gap:11px;margin-bottom:20px}
+.qOpt{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:15px 18px;cursor:pointer;color:#e8e0d0;font-size:15px;text-align:left}
+.qOpt.correct{background:rgba(105,240,174,0.15);border-color:#69f0ae;color:#69f0ae}
+.qOpt.wrong{background:rgba(239,154,154,0.15);border-color:#ef9a9a;color:#ef9a9a}
+.qOpt .letter{opacity:0.5;margin-right:10px}
+.scoreBig{text-align:center;padding:40px 16px}
+.scoreNum{font-size:64px;font-weight:bold;color:#4fc3f7;display:block;margin-bottom:8px}
+
+/* ===== TABLES (UMBRALES) ===== */
+.tabRow{display:flex;border-bottom:1px solid rgba(255,255,255,0.06)}
+.tTab{flex:1;padding:11px 4px;text-align:center;font-size:11px;color:rgba(255,255,255,0.4);cursor:pointer;border-bottom:2px solid transparent}
+.tTab.active{color:#4fc3f7;border-bottom-color:#4fc3f7}
+.secHead{padding:16px 16px 4px}
+.secHead .st{font-size:15px;font-weight:bold;color:#f0e8d8}
+.secHead .ss{font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px}
+.gCard{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;margin:8px 16px;padding:13px 15px}
+.gCard .gtipo{display:inline-block;border-radius:5px;padding:3px 9px;font-size:11px;margin-bottom:7px}
+.gCard .gconc{font-size:13px;color:#ddd;line-height:1.5;margin-bottom:8px}
+.gCard .gum{font-size:15px;font-weight:bold;margin-bottom:5px}
+.gCard .gbase{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:3px}
+.gCard .gfund{font-size:10px;color:rgba(255,255,255,0.35);font-style:italic}
+.nota{margin:14px 16px;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6}
+
+/* ENTIDAD */
+#entGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:14px}
+.entBtn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 10px;cursor:pointer;text-align:center}
+.entBtn.selected{background:rgba(79,195,247,0.12);border-color:#4fc3f7}
+.entBtn .ename{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.3}
+.entBtn.selected .ename{color:#4fc3f7}
+.entBtn .efund{font-size:9px;color:rgba(255,255,255,0.25);margin-top:3px}
+#entDetail{padding:0 16px 30px}
+.detHeader{border-bottom:1px solid rgba(79,195,247,0.2);padding-bottom:10px;margin:0 0 14px}
+.detHeader h2{font-size:18px;color:#4fc3f7}
+.detHeader p{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px}
+.groupLabel{font-size:10px;font-weight:bold;color:#4fc3f7;letter-spacing:0.1em;text-transform:uppercase;margin:16px 0 8px}
+.eCard{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px 14px;margin-bottom:7px}
+.eCard .el{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px}
+.eCard .ev{font-size:13px;line-height:1.6;white-space:pre-wrap}
+.na{color:rgba(255,255,255,0.22)}.ok{color:#69f0ae}.um{color:#fff176}.normal{color:#e0d8c8}
+.placeholder{text-align:center;padding:50px 20px;color:rgba(255,255,255,0.25);font-size:13px;line-height:1.8}
+.placeholder span{font-size:36px;display:block;margin-bottom:12px}
+.matWrap{overflow-x:auto}
+.matT{border-collapse:collapse;font-size:10px;min-width:900px}
+.matT th{background:#0d1520;color:#4fc3f7;padding:8px 9px;white-space:nowrap;font-size:9px;text-align:center;cursor:pointer;min-width:90px;border-bottom:1px solid rgba(79,195,247,0.15)}
+.matT th.ob,.matT td.ob{position:sticky;left:0;z-index:2}
+.matT th.ob{min-width:170px;text-align:left}
+.matT td.ob{background:#0a1018;color:rgba(255,255,255,0.6);font-size:10px;font-style:italic;padding:7px 9px;border-right:1px solid rgba(255,255,255,0.07);white-space:nowrap;max-width:170px}
+.matT td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:center;vertical-align:top;white-space:pre-wrap;max-width:100px;line-height:1.4}
+.matT tr.grpRow td{background:#0d1520;color:#4fc3f7;font-weight:bold;font-size:10px;position:sticky;left:0}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <button id="backBtn" class="hidden" onclick="goHome()">←</button>
+  <div style="flex:1">
+    <h1 id="barTitle">⚖️ PLD/FT · CNBV</h1>
+    <div class="sub" id="barSub">Certificación 2026</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="heroTitle">Tu Centro de Estudio</div>
+  <div class="heroSub">Certificación CNBV PLD/FT · Grupo 1 2026</div>
+  <div class="menuCard mc1" onclick="openModule('flashcards')">
+    <span class="ico">🧠</span>
+    <div class="mt">Flashcards + Examen</div>
+    <div class="md">90 tarjetas en 3 áreas: convenciones, GAFI, organismos, autoridades, DCG técnicos, LFPIORPI y EBR. Simulacro de 30 preguntas.</div>
+  </div>
+  <div class="menuCard mc2" onclick="openModule('umbrales')">
+    <span class="ico">📊</span>
+    <div class="mt">Umbrales Generales</div>
+    <div class="md">Todos los umbrales en veces UMA: DCG 115, actividades vulnerables LFPIORPI, prohibiciones de efectivo y multas.</div>
+  </div>
+  <div class="menuCard mc3" onclick="openModule('entidades')">
+    <span class="ico">🏦</span>
+    <div class="mt">Umbrales por Entidad</div>
+    <div class="md">Matriz comparativa de las 15 entidades: reportes, OC, CCC, plazos y obligaciones diferenciadas.</div>
+  </div>
+</div>
+
+<!-- FLASHCARDS MODULE -->
+<div id="flashcards" class="hidden">
+  <div id="fcAreas"></div>
+  <div id="fcStudy" class="hidden"></div>
+  <div id="fcQuizBtns" style="padding:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btnPrimary" onclick="startQuiz()">🎯 Simulacro de Examen</button>
+  </div>
+  <div id="quiz" class="hidden"></div>
+</div>
+
+<!-- UMBRALES GENERALES MODULE -->
+<div id="umbrales" class="hidden">
+  <div class="searchbar"><input id="umSearch" placeholder="🔍 Buscar umbral, tipo, artículo..." oninput="renderUm()"><button onclick="document.getElementById('umSearch').value='';renderUm()">✕</button></div>
+  <div class="tabRow" id="umTabs"></div>
+  <div id="umContent"></div>
+</div>
+
+<!-- ENTIDADES MODULE -->
+<div id="entidades" class="hidden">
+  <div class="searchbar"><input id="entSearch" placeholder="🔍 Buscar obligación o dato..." oninput="onEntSearch()"><button onclick="document.getElementById('entSearch').value='';onEntSearch()">✕</button></div>
+  <div class="tabRow">
+    <div class="tTab active" id="etabEnt" onclick="entSwitch('entidad')">Por Entidad</div>
+    <div class="tTab" id="etabMat" onclick="entSwitch('matrix')">Matriz Completa</div>
+  </div>
+  <div class="chips" id="entChips"></div>
+  <div id="entEntView"><div id="entGrid"></div><div id="entDetail"></div></div>
+  <div id="entMatView" class="hidden"><div class="matWrap"><table class="matT" id="entMatT"></table></div></div>
+</div>
+
+<script>
+/* ============ FLASHCARDS DATA ============ */
+const CARDS={
+"Área 1: Conceptos y Organismos":{accent:"#4fc3f7",emoji:"🏛️",cards:[
+{id:1,front:"¿Cuáles son las 3 etapas del lavado de dinero?",back:"1. COLOCACIÓN: introducir el dinero ilícito al sistema financiero.\n2. ESTRATIFICACIÓN: ocultar el origen mediante capas de transacciones.\n3. INTEGRACIÓN: reintroducir el dinero como activos aparentemente legítimos.",tipo:"Concepto",art:"Etapas LD"},
+{id:2,front:"¿Qué penas establece el Art. 400 Bis CPF (lavado)?",back:"• Prisión: 5 a 15 años\n• Multa: 1,000 a 5,000 días\n\nSi es servidor público: inhabilitación 5 a 15 años adicional.",tipo:"Penas",art:"Art. 400 Bis CPF"},
+{id:3,front:"¿Qué penas establece el Art. 139 Quáter CPF (FT)?",back:"• Prisión: 15 a 40 años\n• Multa: hasta 100,000 días\n\nMás grave que el lavado. Aplica a financiar actos, organizaciones o terroristas individuales.",tipo:"Penas",art:"Art. 139 Quáter CPF"},
+{id:4,front:"¿Diferencia clave entre LD y FT?",back:"LD: dinero SUCIO se vuelve limpio. El origen es ilícito.\nFT: dinero limpio o sucio se usa para fines terroristas.\n\nEn FT importa el DESTINO, no el origen.",tipo:"Comparativo",art:"Subárea 1.1"},
+{id:5,front:"¿Qué es la corrupción y cómo se vincula al PLD?",back:"Abuso del poder encomendado para beneficio privado.\n\nGenera recursos ilícitos que luego se lavan. Las PEP son el principal foco de riesgo. México es parte de la Convención de Mérida (2003).",tipo:"Concepto",art:"Subárea 1.1.3"},
+{id:6,front:"¿Qué es el financiamiento a la proliferación (FP)?",back:"Financiamiento de armas de destrucción masiva.\n\nSe combate vía sanciones financieras dirigidas (R.7 GAFI) y resoluciones del Consejo de Seguridad de la ONU. Congelamiento sin demora de fondos.",tipo:"Concepto",art:"GAFI R.7"},
+{id:7,front:"Convención de VIENA (1988): nombre y objeto",back:"ONU contra el Tráfico Ilícito de Estupefacientes y Sustancias Sicotrópicas.\n\nObjeto: TIPIFICA el delito de lavado de dinero, enfocado en narcotráfico. Primera en la materia.",tipo:"Convenciones",art:"Viena 1988"},
+{id:8,front:"Convención de PALERMO (2000): nombre y objeto",back:"ONU contra la Delincuencia Organizada Transnacional.\n\nObjeto: amplía el lavado a TODOS los delitos determinantes (no solo narcotráfico). Asistencia legal mutua.",tipo:"Convenciones",art:"Palermo 2000"},
+{id:9,front:"Convención de MÉRIDA (2003): nombre y objeto",back:"ONU contra la Corrupción (UNCAC).\n\nObjeto: combate la corrupción. Su aplicación la evalúa el Mecanismo de la UNODC.",tipo:"Convenciones",art:"Mérida 2003"},
+{id:10,front:"Convenio para la Represión de la Financiación del Terrorismo (1999)",back:"Objeto: TIPIFICA el delito de financiamiento al terrorismo.\n\nObligaciones: tipificar el delito, cooperar/asistencia jurídica, y deberes de las instituciones financieras. Principio: aut dedere aut judicare.",tipo:"Convenciones",art:"Convenio FT 1999"},
+{id:11,front:"¿Cuáles son las 4 convenciones del marco GAFI R.36?",back:"1. Viena 1988 (LD/narcotráfico)\n2. Palermo 2000 (delincuencia organizada)\n3. Mérida 2003 (corrupción)\n4. Convenio FT 1999 (financiamiento terrorismo)",tipo:"Convenciones",art:"GAFI R.36"},
+{id:12,front:"¿Qué es el GAFI y cuándo se creó?",back:"Grupo de Acción Financiera Internacional (FATF).\n\n• Creado en 1989 por el G7\n• Sede: París\n• ~40 miembros plenos\n• México miembro desde 2000\n• Emite las 40 Recomendaciones",tipo:"Organismos",art:"Subárea 1.2.2"},
+{id:13,front:"¿Cuántas Recomendaciones GAFI hay y cómo se agrupan?",back:"40 Recomendaciones:\nR.1-2 Políticas y coordinación\nR.3-4 Lavado y decomiso\nR.5-8 FT y proliferación\nR.9-23 Medidas preventivas\nR.24-25 Beneficiario final\nR.26-35 Autoridades\nR.36-40 Cooperación internacional",tipo:"GAFI",art:"Subárea 1.2.3"},
+{id:14,front:"GAFI R.1: ¿qué establece?",back:"Evaluación de riesgos y aplicación del ENFOQUE BASADO EN RIESGOS (EBR).\n\nEs la recomendación base: los países y sujetos obligados deben identificar, evaluar y mitigar sus riesgos LA/FT.",tipo:"GAFI",art:"R.1"},
+{id:15,front:"GAFI R.10 y R.20: ¿qué exigen?",back:"R.10: Debida Diligencia del Cliente (DDC / KYC).\nR.20: Reporte de operaciones sospechosas a la UIF.\n\nSon de las medidas preventivas más relevantes.",tipo:"GAFI",art:"R.10 / R.20"},
+{id:16,front:"¿Qué es GAFILAT?",back:"Grupo de Acción Financiera de Latinoamérica.\n\nOrganismo regional estilo GAFI. Realiza las evaluaciones mutuas de los países latinoamericanos, incluido México.",tipo:"Organismos",art:"Regional"},
+{id:17,front:"¿Qué es el Grupo Egmont?",back:"Red internacional de Unidades de Inteligencia Financiera (UIFs).\n\n• Fundado en 1995 en Bruselas\n• Facilita intercambio de información entre UIFs\n• México participa vía la UIF",tipo:"Organismos",art:"Egmont"},
+{id:18,front:"¿Qué es el Comité de Basilea?",back:"Comité de Supervisión Bancaria de Basilea.\n\nEmite guías de gestión de riesgos. Documento clave 2014: 'Adecuada gestión de los riesgos de blanqueo de capitales y financiación del terrorismo'. Define las 3 líneas de defensa.",tipo:"Organismos",art:"Basilea"},
+{id:19,front:"¿Qué es el Grupo Wolfsberg?",back:"Asociación de grandes bancos internacionales.\n\nEmite principios y estándares voluntarios de mejores prácticas en banca privada, corresponsalía y DDC. No es gubernamental.",tipo:"Organismos",art:"Wolfsberg"},
+{id:20,front:"¿Qué son las Evaluaciones Mutuas del GAFI?",back:"Revisiones entre pares donde se evalúa a un país en:\n• Cumplimiento técnico (40 Recomendaciones)\n• Efectividad (11 Resultados Inmediatos)\n\nResultan en listas grises/negras según deficiencias.",tipo:"GAFI",art:"Metodología"},
+{id:21,front:"¿Qué es la SHCP en el régimen PLD/FT?",back:"Secretaría de Hacienda y Crédito Público.\n\nAutoridad rectora: emite la regulación (DCG), interpreta la LFPIORPI y recibe los Avisos de actividades vulnerables. La UIF depende de ella.",tipo:"Autoridades",art:"Subárea 1.3.2"},
+{id:22,front:"¿Cuál es la función de la UIF en México?",back:"Unidad de Inteligencia Financiera (SHCP).\n\n• Recibe y analiza reportes\n• Emite la Lista de Personas Bloqueadas\n• Congela cuentas preventivamente\n• Envía casos a la FGR\n• Es el enlace con Egmont",tipo:"Autoridades",art:"Subárea 1.3.2"},
+{id:23,front:"¿Qué función tiene la CNBV en PLD/FT?",back:"Comisión Nacional Bancaria y de Valores.\n\nSUPERVISA a las entidades financieras del sector bancario y de valores. Emite las DCG, verifica cumplimiento, impone sanciones y certifica a los profesionales PLD/FT.",tipo:"Autoridades",art:"Subárea 1.3.2"},
+{id:24,front:"¿Qué función tiene la FGR?",back:"Fiscalía General de la República.\n\nINVESTIGA y PERSIGUE penalmente los delitos de lavado (400 Bis) y FT (139 Quáter). Cuenta con la Unidad Especializada en Investigación de Delitos Fiscales y Financieros.",tipo:"Autoridades",art:"Subárea 1.3.2"},
+{id:25,front:"¿Qué función tiene el SAT en PLD/FT?",back:"Servicio de Administración Tributaria.\n\nSUPERVISA a quienes realizan Actividades Vulnerables de la LFPIORPI (no financieras): inmuebles, joyas, vehículos, etc. Recibe los Avisos a través del portal.",tipo:"Autoridades",art:"Subárea 1.3.2"},
+{id:26,front:"¿Qué órganos supervisan a las entidades financieras (Art.16 LFPIORPI)?",back:"Según la entidad:\n• CNBV (banca, valores, fintech, etc.)\n• CNSF (seguros y fianzas)\n• CONSAR (afores)\n\nLa SHCP coordina y homologa criterios.",tipo:"Autoridades",art:"Art. 16 LFPIORPI"},
+{id:27,front:"¿Qué es la CNSF?",back:"Comisión Nacional de Seguros y Fianzas.\n\nSupervisa el cumplimiento PLD/FT de las instituciones de seguros y fianzas.",tipo:"Autoridades",art:"Art. 16 LFPIORPI"},
+{id:28,front:"¿Qué es la CONSAR?",back:"Comisión Nacional del Sistema de Ahorro para el Retiro.\n\nSupervisa el cumplimiento PLD/FT de las AFORES.",tipo:"Autoridades",art:"Art. 16 LFPIORPI"},
+{id:29,front:"¿Qué es el régimen de prevención?",back:"Conjunto de obligaciones de prevención, detección y reporte a cargo de los sujetos obligados, para evitar que se materialicen los delitos 400 Bis y 139 Quáter del CPF.",tipo:"Régimen",art:"Subárea 1.3.1"},
+{id:30,front:"¿Qué son los delitos determinantes (predicados)?",back:"Delitos que generan los recursos ilícitos que luego se lavan (narcotráfico, corrupción, trata, secuestro, etc.).\n\nPalermo amplió el lavado a todos los delitos graves como determinantes.",tipo:"Concepto",art:"Palermo"},
+{id:31,front:"¿Qué es el autolavado vs. lavado por terceros?",back:"AUTOLAVADO: lo realiza quien participó en el delito determinante.\nLAVADO POR TERCEROS: lo hace alguien que NO participó en el delito original.",tipo:"Concepto",art:"GAFI/Metodología"},
+{id:32,front:"¿Qué es 'tipping off' (alertar al cliente)?",back:"Avisar al cliente que se le ha reportado o que sus operaciones están bajo escrutinio.\n\nEstá PROHIBIDO. Compromete la investigación y puede constituir delito.",tipo:"Concepto",art:"Confidencialidad"},
+{id:33,front:"¿Qué son las sanciones financieras dirigidas?",back:"Congelamiento de activos y prohibición de poner fondos a disposición de personas/entidades designadas por la ONU o a nivel nacional (terrorismo y proliferación). R.6 y R.7 GAFI.",tipo:"Concepto",art:"GAFI R.6/R.7"}
+]},
+"Área 2: Conocimientos Técnicos":{accent:"#69f0ae",emoji:"⚖️",cards:[
+{id:34,front:"¿Cuál es el objetivo de las DCG Art. 115 LIC?",back:"Establecer las medidas y procedimientos que las instituciones de crédito deben observar para prevenir y detectar actos u operaciones que pudieran ubicarse en los supuestos de los arts. 139 Quáter o 400 Bis del CPF.",tipo:"DCG 115",art:"Disp. 1ª"},
+{id:35,front:"¿Qué es la política de identificación del cliente?",back:"Conjunto de medidas para recabar y verificar datos y documentos del cliente al inicio de la relación (KYC), según sea PF, PM o fideicomiso. Base: 4ª de las DCG.",tipo:"Identificación",art:"Disp. 4ª"},
+{id:36,front:"¿Qué es la política de conocimiento del cliente?",back:"Determinar el perfil transaccional del cliente y darle seguimiento, para detectar operaciones que se aparten de él. Va más allá de la identificación inicial.",tipo:"Identificación",art:"Disp. 14ª"},
+{id:37,front:"¿Qué son las Operaciones Relevantes y su umbral?",back:"Operaciones en efectivo (billetes/monedas), cheques de viajero o metales (platino/oro/plata) ≥ $7,500 USD equivalente.\n\nReporte trimestral a la UIF.",tipo:"Reportes",art:"Disp. 30ª/34ª"},
+{id:38,front:"¿Qué son las Operaciones Inusuales?",back:"Operaciones que no concuerdan con el perfil del cliente, sin justificación razonable, o que pudieran ubicarse en 400 Bis/139 Quáter.\n\nReporte: 60 días naturales desde la alerta para dictamen; 3 días hábiles para el reporte tras dictamen.",tipo:"Reportes",art:"Disp. 2ª XXVIII"},
+{id:39,front:"¿Qué es una Operación Interna Preocupante?",back:"Conducta de directivos, funcionarios o empleados de la entidad que pudiera vulnerar o evadir las disposiciones, o favorecer 400 Bis/139 Quáter.",tipo:"Reportes",art:"Disp. 2ª XXIX"},
+{id:40,front:"¿Cuál es el límite de USD efectivo para clientes PF (Inst. Crédito)?",back:"Máximo $4,000 USD/mes acumulado.\n\nLas PM tienen prohibido salvo zona fronteriza/turística (hasta $14,000 USD/mes).",tipo:"Restricción USD",art:"Disp. 33ª Bis"},
+{id:41,front:"¿Límite de USD efectivo para usuarios PF (Inst. Crédito)?",back:"$300 USD/día (operación individual) y $1,500 USD/mes acumulado.\n\nUsuarios PM y fideicomisos: prohibido.",tipo:"Restricción USD",art:"Disp. 33ª Ter"},
+{id:42,front:"¿Qué reporta el Reporte de USD en efectivo?",back:"Cada operación con USD en efectivo:\n• Clientes: ≥ $500 USD\n• Usuarios: > $250 USD\n\nEnvío trimestral. Si la operación ya es Relevante (≥$7,500), no se duplica.",tipo:"Reportes",art:"Disp. 34ª Bis"},
+{id:43,front:"¿Qué son los sistemas automatizados (Disp. 51ª)?",back:"Sistemas que las entidades deben tener para:\n• Conservar y actualizar expedientes\n• Detectar operaciones inusuales\n• Agrupar operaciones\n• Generar reportes y alertas\n• Clasificar clientes por grado de riesgo",tipo:"Sistemas",art:"Disp. 51ª"},
+{id:44,front:"¿Qué es el intercambio de información (Cap. XIII)?",back:"Mecanismo entre entidades del mismo grupo o con terceros para compartir información de clientes con fines PLD/FT, con las salvaguardas de confidencialidad aplicables.",tipo:"Intercambio",art:"Cap. XIII DCG"},
+{id:45,front:"¿Qué es la Lista de Personas Bloqueadas?",back:"Lista emitida por la UIF de personas vinculadas a terrorismo, FT y proliferación.\n\n✓ Consultar antes de operar\n✓ Bloquear de inmediato\n✓ Reportar a la UIF en 24 hrs\n✓ No alertar al cliente",tipo:"Lista Bloqueados",art:"Disp. / LFPIORPI"},
+{id:46,front:"¿Qué es el Comité de Comunicación y Control (CCC)?",back:"Órgano colegiado de decisiones PLD/FT.\n\n• Aprueba el Manual\n• Dictamina operaciones inusuales\n• Integrado por DG, OC y áreas relevantes\n• Excepción: entidades con < 25 empleados",tipo:"Gobierno Corp.",art:"Disp. 2ª IX"},
+{id:47,front:"¿Cuáles son los requisitos del Oficial de Cumplimiento?",back:"• Nivel gerencial o superior\n• Certificado por la CNBV\n• Reporta al Consejo / DG\n• No puede ser el auditor interno\n\nResponsable del Manual, reportes, capacitación y supervisión del sistema.",tipo:"Oficial Cumplimiento",art:"Disp. 47ª"},
+{id:48,front:"¿Qué plazo hay para designar al Oficial de Cumplimiento?",back:"Inst. de Crédito: 10 días hábiles siguientes al nombramiento.\n\nVaría por entidad: Casa de Cambio y Seguros 2 días; Asesor de Inversión y AFORE 15 días.",tipo:"Oficial Cumplimiento",art:"Disp. 47ª"},
+{id:49,front:"¿Qué es el OC Interino?",back:"Persona que asume las funciones del OC en su ausencia.\n\nInst. de Crédito: designación en 10 días hábiles, hasta por 90 días naturales.",tipo:"Oficial Cumplimiento",art:"Disp. 47ª Bis"},
+{id:50,front:"¿Qué obligaciones tienen los modelos novedosos?",back:"Las entidades que operan bajo la Ley Fintech con modelos novedosos (sandbox) deben cumplir las obligaciones PLD/FT proporcionales a su autorización temporal.",tipo:"Modelos novedosos",art:"Subárea 2.1.11"},
+{id:51,front:"¿Qué son los Centros Cambiarios?",back:"Establecimientos que compran/venden divisas en pequeña escala.\n\nSujetos obligados bajo el Art. 95 Bis LGOAAC. Registro ante la CNBV. Requieren Dictamen Técnico renovable cada 3 años.",tipo:"Sujetos obligados",art:"Art. 81-A LGOAAC"},
+{id:52,front:"¿Qué son los Transmisores de Dinero?",back:"Empresas que transfieren fondos/remesas.\n\nSujetos obligados bajo el Art. 95 Bis LGOAAC. Umbral de Op. Relevantes: ≥ $5,000 USD. Requieren Dictamen Técnico.",tipo:"Sujetos obligados",art:"Art. 81-A Bis LGOAAC"},
+{id:53,front:"¿Qué son las Instituciones de Tecnología Financiera (ITF)?",back:"Fintech reguladas por la Ley Fintech.\n\nIncluyen IFPE (pagos) e IFC (financiamiento colectivo). Umbral Op. Relevantes: ≥ $5,000 USD. Reportan activos virtuales.",tipo:"Sujetos obligados",art:"Art. 58 LRITF"},
+{id:54,front:"¿Qué es el Propietario Real / Beneficiario Controlador?",back:"Persona física que posee ≥25% del capital/votos, ejerce el control de la PM, o se beneficia en última instancia.\n\nEquiparable a beneficiario final. Debe identificarse y mantenerse actualizado.",tipo:"Propietario Real",art:"Art. 3 LFPIORPI"},
+{id:55,front:"¿Cuáles son las Actividades Vulnerables de la LFPIORPI?",back:"Supervisadas por SAT (Art.17): juegos/sorteos, tarjetas no bancarias, inmuebles, vehículos, joyas/metales, obras de arte, blindaje, traslado de valores, préstamos no bancarios, fe pública, activos virtuales, donativos, arrendamiento.",tipo:"LFPIORPI",art:"Art. 17"},
+{id:56,front:"¿Qué umbral tienen los inmuebles en la LFPIORPI?",back:"Construcción/intermediación inmobiliaria:\nAviso a SHCP ≥ 8,025 UMA.\n\nEs el umbral más alto de las actividades vulnerables.",tipo:"LFPIORPI",art:"Art. 17 V"},
+{id:57,front:"¿Cuál es el uso de efectivo prohibido (Art. 32 LFPIORPI)?",back:"Prohibido pagar en efectivo:\n• Inmuebles ≥ 8,025 UMA\n• Vehículos, joyas, arte, acciones, blindaje, sorteos ≥ 3,210 UMA\n\nAplica aunque se pague vía entidad financiera.",tipo:"LFPIORPI",art:"Art. 32"},
+{id:58,front:"¿Qué multas establece el Art. 54 LFPIORPI?",back:"Nivel 1: 200-2,000 UMA (Art. 53 I-IV)\nNivel 2: 2,000-10,000 UMA (Art. 53 V)\nNivel 3: 10,000-65,000 UMA o 10%-100% del acto (Art. 53 VI-VII)",tipo:"Sanciones",art:"Art. 54"},
+{id:59,front:"¿Qué es el beneficio de no sanción (Art. 55)?",back:"Si el sujeto obligado cumple de forma espontánea ANTES de la verificación y reconoce la falta:\n• 1ª vez: exención total\n• Subsecuentes: reducción hasta 50%",tipo:"Sanciones",art:"Art. 55"},
+{id:60,front:"¿Qué delitos establece el Art. 62 LFPIORPI?",back:"Proporcionar información/documentación falsa o ilegible para los Avisos:\n• 2 a 8 años de prisión\n• 500 a 2,000 días multa\n\nAdmite comisión culposa.",tipo:"Sanciones",art:"Art. 62"},
+{id:61,front:"¿Qué plazos de conservación de información existen?",back:"Regla general: 10 años (reportes y expedientes).\n\nAsesor de Inversión: 5 años. La información se conserva a disposición de la SHCP y la CNBV.",tipo:"Plazos",art:"Disp. / LFPIORPI"},
+{id:62,front:"¿Qué es el grado de riesgo del cliente?",back:"Clasificación obligatoria de cada cliente en Alto, Medio o Bajo riesgo.\n\nDetermina la intensidad de la debida diligencia. Ningún cliente puede quedar sin clasificar.",tipo:"EBR cliente",art:"Disp. 21ª"},
+{id:63,front:"¿Qué es la Debida Diligencia Reforzada?",back:"Medidas más estrictas para clientes de alto riesgo (PEP, extranjeros de alto riesgo, etc.):\n• Aprobación de alta gerencia\n• Origen de recursos\n• Monitoreo intensificado",tipo:"DDC",art:"GAFI R.10/R.12"},
+{id:64,front:"¿Qué reporte aplica a Transferencias Internacionales de Fondos?",back:"Operaciones ≥ $1,000 USD mensuales (o equivalente).\n\nEnvío: 15 días hábiles siguientes al último día hábil del mes. Aplica a Inst. Crédito, Fintech, Casa de Bolsa, etc.",tipo:"Reportes",art:"Disp. 16ª"},
+{id:65,front:"¿Qué reporte de activos virtuales aplica a Inst. de Crédito?",back:"Compra: sin importar el monto.\nVenta: ≥ $2,250 USD.\n\nEnvío trimestral. Para Fintech, la venta es ≥ $7,500 UDIS.",tipo:"Reportes",art:"DCG 115"},
+{id:66,front:"¿Cuándo se reporta un Cheque de Caja?",back:"Inst. de Crédito: operación de cheque de caja ≥ $10,000 USD (o equivalente) requiere identificación reforzada del usuario.",tipo:"Reportes",art:"Disp. 17ª II"}
+]},
+"Área 3: Auditoría, Supervisión y EBR":{accent:"#ce93d8",emoji:"🔍",cards:[
+{id:67,front:"¿Qué es el Enfoque Basado en Riesgos (EBR)?",back:"Metodología para identificar, evaluar y mitigar riesgos LA/FT de forma proporcional.\n\n• Mayor riesgo → diligencia reforzada\n• Menor riesgo → medidas simplificadas\n\nBase: GAFI R.1 y Guía EBR Sector Bancario 2014.",tipo:"EBR",art:"Subárea 3.2.1"},
+{id:68,front:"¿Cuáles son los retos del EBR según GAFI?",back:"• Identificación de riesgo LA/FT (info precisa y oportuna)\n• Evaluación del riesgo\n• Mitigación del riesgo\n• Entendimiento común entre autoridades y bancos\n• Inclusión financiera (exclusión no significa menos riesgo)",tipo:"EBR GAFI",art:"Guía GAFI 2014"},
+{id:69,front:"¿Cuáles son las 3 líneas de defensa (Basilea)?",back:"1ª LÍNEA: unidades de negocio (contacto con clientes).\n2ª LÍNEA: Oficial de Cumplimiento / gestión de riesgos.\n3ª LÍNEA: auditoría interna (revisión independiente).",tipo:"Basilea",art:"Subárea 3.2.2"},
+{id:70,front:"¿Qué papel tienen los supervisores en el EBR (Basilea)?",back:"• Adoptar enfoque en función del riesgo\n• Conocer los riesgos de la jurisdicción\n• Evaluar riesgos de cada entidad\n• Evaluar eficacia de los controles\n• Asignar recursos según el riesgo",tipo:"Basilea",art:"Sección IV"},
+{id:71,front:"¿Qué exige Basilea sobre aceptación de clientes?",back:"• Políticas claras de aceptación según tipo de cliente\n• DDC básica que aumenta con el riesgo\n• DDC reforzada OBLIGATORIA en PEP extranjero\n• Definir cuándo no aceptar o cancelar relaciones",tipo:"Basilea",art:"Política aceptación"},
+{id:72,front:"¿Cuáles son los 4 factores de riesgo del EBR (CNBV)?",back:"1. Clientes y usuarios\n2. Productos y servicios\n3. Países y áreas geográficas\n4. Transacciones y canales de envío\n\nGenera grado de riesgo: Alto, Medio o Bajo.",tipo:"EBR Nacional",art:"Subárea 3.3.1"},
+{id:73,front:"¿Cuáles son las fases de la Metodología de Evaluación de Riesgos (CNBV)?",back:"I. DISEÑO (identificación, medición, mitigantes)\nII. IMPLEMENTACIÓN\nIII. VALORACIÓN\n\nGuía CNBV 2019.",tipo:"EBR Nacional",art:"Guía CNBV 2019"},
+{id:74,front:"¿Qué son los mitigantes en la metodología EBR?",back:"Controles que reducen el riesgo:\ngobierno corporativo, administración de riesgos, estructuras internas, criterios/políticas/procedimientos, sistemas automatizados y capacitación.",tipo:"EBR Nacional",art:"Guía CNBV 2019"},
+{id:75,front:"¿Qué es la Evaluación Nacional de Riesgos (ENR)?",back:"Documento de la SHCP (2023) que identifica amenazas y vulnerabilidades de México en LA/FT y evalúa el riesgo sectorial.\n\nBase para que las entidades calibren su propio EBR.",tipo:"ENR",art:"Subárea 3.3.3"},
+{id:76,front:"¿Qué amenazas destaca la ENR México 2023?",back:"• Narcotráfico\n• Corrupción\n• Robo de hidrocarburos (huachicol)\n\nCanales de mayor riesgo: efectivo, remesas y criptomonedas.",tipo:"ENR",art:"ENR 2023"},
+{id:77,front:"¿Qué contiene el Informe de Auditoría PLD/FT?",back:"El auditor externo certifica: revisión del Manual, sistema de monitoreo, expedientes de clientes, reportes a UIF, CCC, capacitación y Lista de Bloqueados.\n\nEntrega: primeros 60 días naturales del año.",tipo:"Auditoría",art:"Subárea 3.1.1"},
+{id:78,front:"¿Quién monitorea la eficiencia del EBR?",back:"El Oficial de Cumplimiento da seguimiento continuo, y los órganos de auditoría realizan la revisión independiente (3ª línea de defensa).",tipo:"Auditoría",art:"Basilea/DCG"},
+{id:79,front:"¿Qué facultades de supervisión tiene la CNBV?",back:"Vigilar el cumplimiento de las DCG y el Manual (incluso en sucursales en el extranjero), requerir información, ordenar modificaciones al Manual e imponer sanciones (Disp. 65ª-67ª).",tipo:"Supervisión",art:"Disp. 66ª"},
+{id:80,front:"¿Qué se considera incumplimiento para sanción (Disp. 67ª)?",back:"Presentar información incompleta, ilegible o con errores, o cuando el medio electrónico no cumpla las especificaciones técnicas de la SHCP/CNBV.",tipo:"Supervisión",art:"Disp. 67ª"},
+{id:81,front:"¿Qué es una PEP (Persona Expuesta Políticamente)?",back:"Persona con funciones públicas de alto nivel + familiares y colaboradores cercanos.\n\nSiempre diligencia reforzada. Monitoreo continuo aun tras dejar el cargo.",tipo:"PEP",art:"GAFI R.12"},
+{id:82,front:"¿Quién da a conocer la lista de PEP nacionales?",back:"La SHCP, tras escuchar a la CNBV, publica de manera enunciativa la lista de cargos públicos considerados PEP nacionales en su portal (Disp. 68ª).",tipo:"PEP",art:"Disp. 68ª"},
+{id:83,front:"¿Qué factores de riesgo de corrupción indica la Guía Anticorrupción CNBV?",back:"Operaciones inusuales vinculadas a PEP nacionales y personas vulnerables: incrementos patrimoniales injustificados, uso de terceros/prestanombres, contrataciones públicas, transferencias a paraísos fiscales.",tipo:"Corrupción",art:"Guía 2020"},
+{id:84,front:"¿Qué es Transparencia Internacional?",back:"ONG que mide la percepción de corrupción (Índice de Percepción de la Corrupción).\n\nReferencia en la Guía Anticorrupción de la CNBV para evaluar riesgo país.",tipo:"Corrupción",art:"Guía 2020"},
+{id:85,front:"¿Qué es el riesgo inherente vs. riesgo residual?",back:"INHERENTE: riesgo antes de aplicar controles.\nRESIDUAL: riesgo que queda DESPUÉS de aplicar los mitigantes.\n\nEl objetivo del EBR es reducir el residual a un nivel aceptable.",tipo:"EBR",art:"Concepto"},
+{id:86,front:"¿Qué es la clasificación por grado de riesgo de clientes (3.3.2)?",back:"Metodología que asigna a cada cliente Alto/Medio/Bajo según los factores de riesgo, determinando la diligencia y el monitoreo aplicables.",tipo:"EBR cliente",art:"Subárea 3.3.2"},
+{id:87,front:"¿Cuáles son los Resultados Inmediatos del GAFI?",back:"11 Resultados Inmediatos que miden la EFECTIVIDAD del sistema ALA/CFT de un país (a diferencia del cumplimiento técnico de las 40 Recomendaciones).",tipo:"GAFI",art:"Metodología"},
+{id:88,front:"¿Qué es la recuperación de activos?",back:"Proceso de identificar, rastrear, congelar, incautar, decomisar y disponer de bienes delictivos o de valor equivalente. Convenciones de Viena, Palermo y Mérida la respaldan.",tipo:"Concepto",art:"GAFI R.4"},
+{id:89,front:"¿Qué es el Dictamen Técnico?",back:"Documento que acredita el cumplimiento PLD/FT, exigido a Transmisores de Dinero, Centros Cambiarios y SOFOM.\n\nDebe renovarse cada 3 años.",tipo:"Supervisión",art:"DCG"},
+{id:90,front:"¿Qué es la inclusión financiera en el EBR?",back:"La exclusión financiera NO significa menos riesgo. El EBR puede usarse para incluir a personas de bajos recursos con medidas simplificadas, sin elevar el riesgo LA/FT.",tipo:"EBR GAFI",art:"Guía GAFI 2014"}
+]}
+};
+const QUIZ=[
+{q:"¿Pena de prisión por lavado de dinero (Art. 400 Bis)?",o:["2 a 8 años","5 a 15 años","10 a 20 años","1 a 5 años"],c:1},
+{q:"¿Pena de prisión por FT (Art. 139 Quáter)?",o:["5 a 15 años","10 a 30 años","15 a 40 años","20 a 50 años"],c:2},
+{q:"¿Qué convención tipificó primero el lavado de dinero?",o:["Palermo 2000","Viena 1988","Mérida 2003","Convenio FT 1999"],c:1},
+{q:"La Convención de Palermo (2000) trata sobre:",o:["Corrupción","Delincuencia organizada transnacional","Narcotráfico","Financiamiento al terrorismo"],c:1},
+{q:"La Convención de Mérida (2003) trata sobre:",o:["Corrupción","Terrorismo","Narcotráfico","Proliferación"],c:0},
+{q:"¿En qué año se creó el GAFI?",o:["1979","1989","1995","2000"],c:1},
+{q:"¿Cuántas Recomendaciones emite el GAFI?",o:["30","40","49","25"],c:1},
+{q:"La GAFI R.1 establece:",o:["DDC del cliente","El enfoque basado en riesgos","Reporte de sospechosas","Beneficiario final"],c:1},
+{q:"El Grupo Egmont agrupa a:",o:["Bancos privados","Unidades de Inteligencia Financiera","Supervisores bancarios","Fiscalías"],c:1},
+{q:"Las 3 líneas de defensa son del:",o:["GAFI","Comité de Basilea","Grupo Egmont","Wolfsberg"],c:1},
+{q:"¿Qué autoridad emite la Lista de Personas Bloqueadas?",o:["CNBV","UIF","FGR","SAT"],c:1},
+{q:"¿Qué autoridad investiga penalmente el lavado?",o:["UIF","CNBV","FGR","SHCP"],c:2},
+{q:"¿Qué autoridad supervisa las Actividades Vulnerables?",o:["CNBV","SAT","CNSF","CONSAR"],c:1},
+{q:"¿Quién supervisa las AFORES en PLD/FT?",o:["CNBV","CONSAR","CNSF","UIF"],c:1},
+{q:"Umbral de Operación Relevante (Inst. Crédito):",o:["$5,000 USD","$7,500 USD","$10,000 USD","$3,000 USD"],c:1},
+{q:"Umbral de Op. Relevante para Fintech y Transmisores:",o:["$5,000 USD","$7,500 USD","$10,000 USD","$1,000 USD"],c:0},
+{q:"Límite mensual de USD efectivo para clientes PF (Inst. Crédito):",o:["$2,000","$4,000","$7,500","$14,000"],c:1},
+{q:"Límite diario de USD efectivo para usuarios PF:",o:["$250","$300","$500","$1,000"],c:1},
+{q:"¿% que define al Propietario Real?",o:["10%","20%","25%","51%"],c:2},
+{q:"La compraventa de inmuebles es actividad vulnerable según:",o:["LIC","LFPIORPI","CPF","DCG 115"],c:1},
+{q:"Umbral de aviso para inmuebles (LFPIORPI):",o:["3,210 UMA","6,420 UMA","8,025 UMA","1,605 UMA"],c:2},
+{q:"Multa máxima LFPIORPI (Art. 54 III) en UMA:",o:["10,000","65,000","2,000","100,000"],c:1},
+{q:"El plazo general de conservación de información es:",o:["3 años","5 años","10 años","Permanente"],c:2},
+{q:"¿Cuántos factores de riesgo evalúa el EBR de la CNBV?",o:["2","3","4","5"],c:2},
+{q:"¿Quién emite la Guía EBR para el sector bancario?",o:["Basilea","GAFI","CNBV","Egmont"],c:1},
+{q:"La ENR México 2023 la elabora:",o:["CNBV","SHCP","GAFI","FGR"],c:1},
+{q:"El Informe de Auditoría se entrega en:",o:["Primeros 30 días del año","Primeros 60 días naturales del año","Cada trimestre","Cada 3 años"],c:1},
+{q:"DDC reforzada es obligatoria, según Basilea, en:",o:["Todo cliente PM","PEP extranjero","Clientes de bajo riesgo","Operaciones < $500"],c:1},
+{q:"El Dictamen Técnico debe renovarse cada:",o:["1 año","2 años","3 años","5 años"],c:2},
+{q:"¿Plazo para reportar bloqueo de cuenta a la UIF?",o:["12 hrs","24 hrs","48 hrs","72 hrs"],c:1}
+];
+
+/* ============ UMBRALES GENERALES DATA ============ */
+const UMA=108.57;
+const fmt=n=>"$"+Math.round(n).toLocaleString("es-MX");
+const um=x=>fmt(x*UMA);
+const UM_SECTIONS=[
+{id:"op",label:"Efectivo",icon:"🏦",accent:"#4fc3f7",title:"Operaciones en Efectivo — DCG Art. 115 LIC",sub:"Instituciones de Crédito",rows:[
+{t:"Cliente PF",c:"Recepción USD en efectivo",u:"$4,000 USD / mes",b:"mensual acumulado",f:"Disp. 33ª Bis"},
+{t:"Cliente PM (zona fronteriza)",c:"Recepción USD en efectivo",u:"$14,000 USD / mes",b:"zona especial",f:"Disp. 33ª Bis I"},
+{t:"Usuario PF",c:"Recepción USD diaria",u:"$300 USD / día",b:"por operación diaria",f:"Disp. 33ª Ter"},
+{t:"Usuario PF",c:"Recepción USD mensual",u:"$1,500 USD / mes",b:"acumulado mensual",f:"Disp. 33ª Ter"},
+{t:"Usuario PM / Fideicomiso",c:"Recepción USD efectivo",u:"PROHIBIDO",b:"sin excepción",f:"Disp. 33ª Bis"},
+{t:"Comisionista tienda (PF)",c:"Compra USD por operación",u:"$250 USD / op",b:"máximo por operación",f:"Disp. 33ª Quater I"},
+{t:"Comisionista hotel (PF mex.)",c:"Compra USD",u:"$300 USD/día · $1,500 USD/mes",b:"diario + mensual",f:"Disp. 33ª Quater III"},
+{t:"Seguimiento MXN — PF",c:"Mecanismo de seguimiento efectivo",u:"> $300,000 MXN / op",b:"por operación",f:"Disp. 18ª"},
+{t:"Seguimiento MXN — PM",c:"Mecanismo de seguimiento efectivo",u:"> $500,000 MXN / op",b:"por operación",f:"Disp. 18ª"},
+{t:"Monitoreo reforzado MXN",c:"Efectivo acumulado mensual",u:"≥ $1,000,000 MXN / mes",b:"acumulado mensual",f:"Disp. 20ª"},
+{t:"Monitoreo reforzado USD",c:"Efectivo acumulado mensual",u:"≥ $100,000 USD / mes",b:"acumulado mensual",f:"Disp. 20ª"},
+{t:"Escalamiento interno PF (USD)",c:"Aprobación interna",u:"> $7,500 USD / op",b:"por operación",f:"Disp. 18ª"},
+{t:"Escalamiento interno PM (USD)",c:"Aprobación interna",u:"> $50,000 USD / op",b:"por operación",f:"Disp. 18ª"}
+]},
+{id:"rep",label:"Reportes",icon:"📋",accent:"#69f0ae",title:"Reportes a la UIF — DCG Art. 115 LIC",sub:"Instituciones de Crédito",rows:[
+{t:"Operación Relevante",c:"Efectivo, cheques de viajero, metales",u:"≥ $7,500 USD (equiv.)",b:"por operación",f:"Disp. 30ª"},
+{t:"Operación Relevante",c:"Periodicidad de envío",u:"10 primeros días háb. ene/abr/jul/oct",b:"trimestral",f:"Disp. 34ª"},
+{t:"Reporte USD — Cliente",c:"USD efectivo",u:"≥ $500 USD / op",b:"por operación",f:"Disp. 34ª Bis I"},
+{t:"Reporte USD — Usuario",c:"USD efectivo",u:"> $250 USD / op",b:"por operación",f:"Disp. 34ª Bis II"},
+{t:"Operación Inusual",c:"Criterio cualitativo",u:"Sin umbral mínimo",b:"perfil vs. operación",f:"Disp. 2ª XXVIII"},
+{t:"Op. Interna Preocupante",c:"Conducta de empleados",u:"Sin umbral mínimo",b:"conducta del empleado",f:"Disp. 2ª XXIX"},
+{t:"Cheque de caja",c:"Identificación de Usuario",u:"≥ $10,000 USD",b:"por operación",f:"Disp. 17ª II"},
+{t:"Lista Bloqueados",c:"Reportar bloqueo a UIF",u:"24 hrs",b:"sin umbral",f:"DCG/LFPIORPI"}
+]},
+{id:"av",label:"Act. Vulnerables",icon:"⚖️",accent:"#fff176",title:"Actividades Vulnerables — LFPIORPI",sub:"Supervisión SAT · Reforma DOF 16-07-2025",rows:[
+{t:"Juegos / sorteos",c:"Identificación",u:"≥ 645 UMA ≈ "+um(645),b:"por operación",f:"Art. 17 I"},
+{t:"Juegos / sorteos",c:"Aviso SHCP",u:"≥ 1,605 UMA ≈ "+um(1605),b:"por operación",f:"Art. 17 I"},
+{t:"Tarjetas no bancarias",c:"Aviso (gasto mensual)",u:"≥ 1,285 UMA ≈ "+um(1285)+"/mes",b:"acumulado mensual",f:"Art. 17 II"},
+{t:"Cheques de viajero",c:"Aviso SHCP",u:"≥ 645 UMA ≈ "+um(645),b:"emisión/comercialización",f:"Art. 17 III"},
+{t:"Préstamos no bancarios",c:"Aviso SHCP",u:"≥ 1,605 UMA ≈ "+um(1605),b:"por operación",f:"Art. 17 IV"},
+{t:"Inmuebles (construcción/interm.)",c:"Aviso SHCP",u:"≥ 8,025 UMA ≈ "+um(8025),b:"por operación",f:"Art. 17 V"},
+{t:"Metales / joyas / relojes",c:"Identificación",u:"≥ 805 UMA ≈ "+um(805),b:"por operación",f:"Art. 17 VI"},
+{t:"Metales / joyas / relojes",c:"Aviso SHCP",u:"≥ 1,605 UMA ≈ "+um(1605),b:"por operación",f:"Art. 17 VI"},
+{t:"Obras de arte",c:"Identificación",u:"≥ 2,410 UMA ≈ "+um(2410),b:"por operación",f:"Art. 17 VII"},
+{t:"Obras de arte",c:"Aviso SHCP",u:"≥ 4,815 UMA ≈ "+um(4815),b:"por operación",f:"Art. 17 VII"},
+{t:"Vehículos",c:"Identificación",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 17 VIII"},
+{t:"Vehículos",c:"Aviso SHCP",u:"≥ 6,420 UMA ≈ "+um(6420),b:"por operación",f:"Art. 17 VIII"},
+{t:"Blindaje",c:"Aviso SHCP",u:"≥ 4,815 UMA ≈ "+um(4815),b:"por operación",f:"Art. 17 IX"},
+{t:"Traslado/custodia valores",c:"Aviso (monto conocido)",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por traslado",f:"Art. 17 X a)"},
+{t:"Traslado/custodia valores",c:"Aviso (monto desconocido)",u:"SIEMPRE",b:"sin mínimo",f:"Art. 17 X b)"},
+{t:"Activos virtuales",c:"Aviso por operación",u:"≥ 210 UMA ≈ "+um(210),b:"por operación",f:"Art. 17 XVI a)"},
+{t:"Arrendamiento inmuebles",c:"Aviso SHCP",u:"≥ 3,210 UMA ≈ "+um(3210)+"/mes",b:"mensual",f:"Art. 17 XV"}
+]},
+{id:"proh",label:"Prohibiciones",icon:"🚫",accent:"#ef9a9a",title:"Prohibiciones de Efectivo — Art. 32 LFPIORPI",sub:"Pagos en efectivo prohibidos · Reforma DOF 16-07-2025",rows:[
+{t:"Inmuebles (derechos reales)",c:"Constitución/transmisión",u:"≥ 8,025 UMA ≈ "+um(8025),b:"por operación",f:"Art. 32 I"},
+{t:"Vehículos",c:"Transmisión propiedad",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 32 II"},
+{t:"Relojes/joyas/metales/arte",c:"Transmisión propiedad",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 32 III"},
+{t:"Juegos/apuestas/sorteos",c:"Boletos o premios",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 32 IV"},
+{t:"Blindaje",c:"Prestación del servicio",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 32 V"},
+{t:"Acciones/partes sociales",c:"Transmisión de dominio",u:"≥ 3,210 UMA ≈ "+um(3210),b:"por operación",f:"Art. 32 VI"}
+]},
+{id:"mul",label:"Multas",icon:"⚠️",accent:"#ce93d8",title:"Sanciones y Multas",sub:"LFPIORPI · CPF · LIC",rows:[
+{t:"LFPIORPI Nivel 1",c:"No atender requerimientos / avisos extemp. (Art. 53 I-IV)",u:"200 a 2,000 UMA ≈ "+um(200)+" a "+um(2000),b:"por infracción",f:"Art. 54 I"},
+{t:"LFPIORPI Nivel 2",c:"Incumplir arts. 33/33 Bis/33 Ter (Art. 53 V)",u:"2,000 a 10,000 UMA ≈ "+um(2000)+" a "+um(10000),b:"por infracción",f:"Art. 54 II"},
+{t:"LFPIORPI Nivel 3",c:"Omitir avisos / actos prohibidos (Art. 53 VI-VII)",u:"10,000 a 65,000 UMA ≈ "+um(10000)+" a "+um(65000)+" o 10%-100% del acto",b:"por infracción",f:"Art. 54 III"},
+{t:"Beneficio no sanción",c:"Cumplimiento espontáneo (1ª vez)",u:"Exención total",b:"1 sola vez",f:"Art. 55"},
+{t:"Reducción de multa",c:"Cumplimiento espontáneo subsecuente",u:"Hasta 50% de reducción",b:"reconocimiento de falta",f:"Art. 55 p2"},
+{t:"Delito informes falsos",c:"Información falsa en avisos",u:"2 a 8 años prisión + 500-2,000 días multa",b:"pena privativa",f:"Art. 62"},
+{t:"Delito servidor público",c:"Uso indebido de info reservada",u:"4 a 10 años prisión + 500-2,000 días multa",b:"pena privativa",f:"Art. 63"},
+{t:"CPF Lavado (400 Bis)",c:"Operaciones recursos ilícitos",u:"5 a 15 años + 1,000-5,000 días multa",b:"delito federal",f:"Art. 400 Bis CPF"},
+{t:"CPF FT (139 Quáter)",c:"Financiamiento al terrorismo",u:"15 a 40 años + hasta 100,000 días multa",b:"pena más grave",f:"Art. 139 Quáter CPF"}
+]}
+];
+
+/* ============ ENTIDADES DATA ============ */
+const ENTIDADES=["Inst. de Crédito","Fintech (ITF)","Casa de Bolsa","Asesor de Inversión","Soc. Op. Fondos","Casa de Cambio","Almacén Gral.","Transmisor de Dinero","SOFOM","Centro Cambiario","SOFIPO","SOCAP","Unión de Crédito","Seg. y Fianzas","AFORE"];
+const FUNDAMENTOS=["Art 115 LIC","Art 58 LRITF","Art 212 LMV","Art 226 Bis LMV","Art 91 LFI","Art 95 LGOAAC","Art 95 LGOAAC","Art 95 Bis LGOAAC","Art 95 Bis LGOAAC","Art 95 Bis LGOAAC","Art 124 LACP","Art 71/72 LRASCAP","Art 129 LUC","Art 492 LISF","Art 108 Bis LSAR"];
+const EDATA={
+"Op. Relevantes — Umbral":["≥ $7,500 USD","≥ $5,000 USD","≥ $7,500 USD","No aplica","≥ $7,500 USD","≥ $7,500 USD","≥ $7,500 USD","≥ $5,000 USD","≥ $7,500 USD","≥ $5,000 USD","≥ $7,500 USD","≥ $7,500 USD","≥ $7,500 USD","≥ $7,500 USD","≥ $10,000 USD"],
+"Op. Relevantes — Plazo":["10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","—","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 últimos días háb. ene/abr/jul/oct","10 últimos días háb. ene/abr/jul/oct","10 últimos días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct","10 primeros días háb. ene/abr/jul/oct"],
+"Op. Inusuales — Dictamen":["60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","60 días nat. desde alerta; 3 días háb. desde dictamen","≤ 30 días naturales desde que se detecte"],
+"Op. Inusuales — Umbral":["≥ $500 USD/op o ≥ $7,500 USD/mes","Op. fraccionada ≥ $5,500 USD/mes","≥ $500 USD/día o ≥ $7,500 USD/mes","No aplica","≥ $500 USD/día o ≥ $7,500 USD/mes","≥ $1,000 USD/día o ≥ $7,500 USD/mes","≥ $500 USD/día o ≥ $7,500 USD/mes","≥ $1,000 USD/día o ≥ $5,000 USD/mes","≥ $500 USD/día o ≥ $7,500 USD/mes","≥ $1,000 USD/día o ≥ $5,000 USD/mes","≥ $500 USD/día o ≥ $7,500 USD/mes","≥ $500 USD/op y ≥ $7,500 USD/mes","≥ $500 USD/día o ≥ $7,500 USD/mes","No aplica","Múltiples que en 5 días sumen ≥ $10,000 USD"],
+"Op. Inusuales — Conservación":["10 años","10 años","10 años","5 años","10 años","10 años","10 años","10 años","10 años","10 años","10 años","10 años","10 años","10 años","10 años"],
+"Op. Internas Preocupantes":["60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","60 días nat.; 3 días háb. desde dictamen","≤ 30 días naturales"],
+"Transf. Int. Fondos — Umbral":["≥ $1,000 USD/mes","≥ $1,000 USD/mes","≥ $1,000 USD/mes","No aplica","No aplica","≥ $1,000 USD/mes","No aplica","≥ $1,000 USD/mes","No aplica","No aplica","≥ $1,000 USD/mes","≥ $1,000 USD/mes","No aplica","No aplica","No aplica"],
+"Transf. Int. Fondos — Plazo":["15 días háb. sig. al último día háb. del mes","15 días háb. sig. al último día háb. del mes","15 días háb. sig. al último día háb. del mes","—","—","15 días háb. sig. al último día háb. del mes","—","15 días háb. sig. al último día háb. del mes","—","—","15 días háb. sig. al último día háb. del mes","15 días háb. sig. al último día háb. del mes","—","—","—"],
+"Reporte USD efectivo — Umbral":["Clientes ≥ $500 USD\nUsuarios > $250 USD","No aplica","Clientes ≥ $500 USD\nUsuarios > $250 USD","No aplica","No aplica","Usuarios PF > $250 USD\nUsuarios PM > $500 USD","No aplica","No aplica","No aplica","> $1,000 USD","Clientes ≥ $500 USD\nUsuarios ≥ $250 USD","Clientes ≥ $500 USD\nUsuarios ≥ $250 USD","≥ $500 USD","No aplica","No aplica"],
+"Reporte USD efectivo — Plazo":["10 primeros días háb.","—","10 primeros días háb.","—","—","10 primeros días háb.","—","—","—","10 últimos días háb.","10 primeros días háb.","10 primeros días háb.","10 primeros días háb.","—","—"],
+"Activos Virtuales":["Compra: sin importar monto\nVenta: ≥ $2,250 USD","Compra: sin importar monto\nVenta: ≥ $7,500 UDIS","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica"],
+"Efectivo Moneda Extranjera (no USD)":["No aplica","≥ $500 USD","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica"],
+"Cheques de Caja":["≥ $10,000 USD","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica"],
+"Montos Totales Divisas":["No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","10 últimos días háb.","No aplica","No aplica","No aplica","No aplica","No aplica"],
+"USD efectivo — Excepciones":["PM zona fronteriza: hasta $14,000 USD/mes\nDiplomáticos\nFideicomisos federales","No aplica","PM zona fronteriza: hasta $14,000 USD/mes\nDiplomáticos\nFideicomisos federales","No aplica","No aplica","Usuarios diplomáticos\nPM zona fronteriza: hasta $14,000 USD/mes\nFideicomisos federales","No aplica","No aplica","No aplica","No aplica","No aplica","PM zona fronteriza: hasta $14,000 USD/mes\nDiplomáticos\nFideicomisos federales","No aplica","No aplica","No aplica"],
+"OC — Designación":["10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","15 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","2 días háb. sig. al nombramiento","2 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","2 días háb. sig. al nombramiento","15 días háb. sig. al nombramiento"],
+"OC — Revocación":["10 días háb. sig. a que ocurrió","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","No aplica","10 días háb. sig. al nombramiento","Día hábil siguiente","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","10 días háb. sig. a que ocurrió","Día hábil siguiente","No aplica"],
+"OC — Interino":["10 días háb. (hasta 90 días nat.)","10 días háb. sig. al nombramiento","10 días háb. sig. al nombramiento","—","10 días háb. sig. al nombramiento","Día hábil siguiente","10 días háb. sig. a designación","10 días háb. sig. a designación","10 días háb. sig. a designación","10 días háb. sig. a designación","10 días háb. sig. a designación","10 días háb. sig. a designación","10 días háb. sig. a designación","Día hábil siguiente","No aplica"],
+"CCC — Excepción":["< 25 empleados","< 25 empleados","< 25 empleados","No aplica","< 25 empleados","< 25 empleados","< 25 empleados","< 25 empleados","< 25 empleados","< 25 empleados","< 25 empleados","Nivel I: OC realiza funciones","< 10 empl., < 500 socios, activos < 100M UDIS","< 25 empleados","< 25 empleados"],
+"CCC — Integración inicial":["15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","—","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación","15 días háb. sig. a designación"],
+"Manual — Plazo":["20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. (Representante)","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","20 días háb. sig. a aprobación","No aplica"],
+"Informe Auditoría":["60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","No aplica","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","60 primeros días nat. del año","No aplica"],
+"Lista Personas Bloqueadas":["Aplica","Aplica","Aplica","No aplica","Aplica","Aplica","Aplica","Aplica","Aplica","Aplica","Aplica","Aplica","Aplica","Aplica","No aplica"],
+"Dictamen Técnico (EBR)":["No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","No aplica","Sí — renovar cada 3 años","Sí — renovar cada 3 años","Sí — renovar cada 3 años","No aplica","No aplica","No aplica","No aplica","No aplica"]
+};
+const EGROUPS=[
+{label:"📋 Reportes",keys:["Op. Relevantes — Umbral","Op. Relevantes — Plazo","Op. Inusuales — Dictamen","Op. Inusuales — Umbral","Op. Inusuales — Conservación","Op. Internas Preocupantes","Transf. Int. Fondos — Umbral","Transf. Int. Fondos — Plazo","Reporte USD efectivo — Umbral","Reporte USD efectivo — Plazo","Activos Virtuales","Efectivo Moneda Extranjera (no USD)","Cheques de Caja","Montos Totales Divisas"]},
+{label:"💵 Efectivo USD",keys:["USD efectivo — Excepciones"]},
+{label:"🏛️ Gobierno Corp.",keys:["OC — Designación","OC — Revocación","OC — Interino","CCC — Excepción","CCC — Integración inicial","Manual — Plazo","Informe Auditoría"]},
+{label:"🔒 Controles",keys:["Lista Personas Bloqueadas","Dictamen Técnico (EBR)"]}
+];
+const EALL=EGROUPS.flatMap(g=>g.keys);
+
+/* ============ NAV ============ */
+function show(id){["home","flashcards","umbrales","entidades"].forEach(m=>document.getElementById(m).classList.toggle("hidden",m!==id));}
+function goHome(){show("home");document.getElementById("backBtn").classList.add("hidden");document.getElementById("barTitle").textContent="⚖️ PLD/FT · CNBV";document.getElementById("barSub").textContent="Certificación 2026";}
+function openModule(m){
+  show(m);document.getElementById("backBtn").classList.remove("hidden");
+  if(m==="flashcards"){document.getElementById("barTitle").textContent="🧠 Flashcards + Examen";document.getElementById("barSub").textContent="90 tarjetas · 30 preguntas";renderFcAreas();document.getElementById("fcStudy").classList.add("hidden");document.getElementById("fcAreas").classList.remove("hidden");document.getElementById("fcQuizBtns").classList.remove("hidden");document.getElementById("quiz").classList.add("hidden");}
+  if(m==="umbrales"){document.getElementById("barTitle").textContent="📊 Umbrales Generales";document.getElementById("barSub").textContent="UMA · LFPIORPI · CPF";renderUmTabs();renderUm();}
+  if(m==="entidades"){document.getElementById("barTitle").textContent="🏦 Umbrales por Entidad";document.getElementById("barSub").textContent="15 entidades";renderEntChips();renderEntGrid();entRenderDetailPlaceholder();}
+}
+
+/* ============ FLASHCARDS LOGIC ============ */
+let fcArea=null,fcIdx=0,fcFlip=false,fcKnown={},fcShuffle=false,fcCards=[];
+function renderFcAreas(){
+  const c=document.getElementById("fcAreas");let h="";
+  Object.keys(CARDS).forEach(k=>{
+    const a=CARDS[k];const known=a.cards.filter(x=>fcKnown[x.id]).length;const pct=Math.round(known/a.cards.length*100);
+    h+=`<div class="areaCard" style="background:linear-gradient(135deg,${a.accent}33,${a.accent}11);border-color:${a.accent}44" onclick="startArea('${k}')"><span class="ae">${a.emoji}</span><div class="at">${k}</div><div class="am" style="color:${a.accent}">${a.cards.length} tarjetas · ${known} dominadas</div><div class="bar"><div class="barfill" style="width:${pct}%;background:${a.accent}"></div></div></div>`;
+  });
+  c.innerHTML=h;
+}
+function startArea(k){fcArea=k;fcIdx=0;fcFlip=false;fcShuffle=false;fcCards=CARDS[k].cards.slice();document.getElementById("fcAreas").classList.add("hidden");document.getElementById("fcQuizBtns").classList.add("hidden");document.getElementById("fcStudy").classList.remove("hidden");renderCard();}
+function renderCard(){
+  const a=CARDS[fcArea];const card=fcCards[fcIdx];
+  let dots="";fcCards.forEach((cc,i)=>{let bg="rgba(255,255,255,0.15)";if(i===fcIdx)bg="#4fc3f7";else if(fcKnown[cc.id]===true)bg="#69f0ae";else if(fcKnown[cc.id]===false)bg="#ef9a9a";dots+=`<div class="dot" style="background:${bg}" onclick="jumpCard(${i})"></div>`;});
+  document.getElementById("fcStudy").innerHTML=`
+  <div class="fcTop"><span>Tarjeta ${fcIdx+1} de ${fcCards.length}</span><button class="shuffleBtn ${fcShuffle?'on':''}" onclick="toggleShuffle()">🔀 ${fcShuffle?'Aleatorio ON':'Aleatorio'}</button></div>
+  <div class="scene" onclick="flipCard()"><div class="cardInner ${fcFlip?'flip':''}">
+    <div class="face" style="background:linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0.03));border:1px solid ${a.accent}44">
+      <div><div class="tag" style="background:${a.accent}22;border:1px solid ${a.accent}44;color:${a.accent}">${card.tipo}</div><div class="q">${card.front}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="art" style="color:${a.accent}">${card.art}</div><div class="hint">Toca para ver →</div></div>
+    </div>
+    <div class="face faceBack" style="background:linear-gradient(135deg,rgba(255,255,255,0.05),rgba(0,0,0,0.2));border:1px solid ${a.accent}44">
+      <div class="tag" style="background:${a.accent}22;border:1px solid ${a.accent}44;color:${a.accent}">Respuesta</div>
+      <div class="a">${card.back}</div><div class="art" style="color:${a.accent}">${card.art}</div>
+    </div>
+  </div></div>
+  ${fcFlip?`<div class="doKnow"><button class="btnKnow btnNo" onclick="markCard(false)">✗ Repasar</button><button class="btnKnow btnYes" onclick="markCard(true)">✓ Lo sé</button></div>`:''}
+  <div class="dots">${dots}</div>
+  <button class="btnSec" onclick="exitStudy()">← Áreas</button>`;
+}
+function flipCard(){fcFlip=!fcFlip;renderCard();}
+function jumpCard(i){fcIdx=i;fcFlip=false;renderCard();}
+function toggleShuffle(){fcShuffle=!fcShuffle;if(fcShuffle){fcCards=CARDS[fcArea].cards.slice();for(let i=fcCards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcCards[i],fcCards[j]]=[fcCards[j],fcCards[i]];}}else{fcCards=CARDS[fcArea].cards.slice();}fcIdx=0;fcFlip=false;renderCard();}
+function markCard(k){fcKnown[fcCards[fcIdx].id]=k;fcFlip=false;if(fcIdx<fcCards.length-1){fcIdx++;renderCard();}else{exitStudy();}}
+function exitStudy(){document.getElementById("fcStudy").classList.add("hidden");document.getElementById("fcAreas").classList.remove("hidden");document.getElementById("fcQuizBtns").classList.remove("hidden");renderFcAreas();}
+
+/* QUIZ */
+let qIdx=0,qSel=null,qAns=[],qDone=false;
+function startQuiz(){qIdx=0;qSel=null;qAns=[];qDone=false;document.getElementById("fcAreas").classList.add("hidden");document.getElementById("fcStudy").classList.add("hidden");document.getElementById("fcQuizBtns").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");renderQuiz();}
+function renderQuiz(){
+  const el=document.getElementById("quiz");
+  if(qDone){const score=qAns.filter(a=>a).length;el.innerHTML=`<div class="scoreBig"><span class="scoreNum">${score}/${QUIZ.length}</span><div style="font-size:18px;color:#f0e8d8;margin-bottom:8px">${score>=8?'¡Excelente! Estás listo.':score>=6?'Buen resultado, sigue repasando.':'Necesitas más práctica.'}</div><div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:30px">${Math.round(score/QUIZ.length*100)}% correctas</div><button class="btnPrimary" onclick="startQuiz()">🔄 Repetir</button> <button class="btnSec" onclick="exitQuiz()">← Volver</button></div>`;return;}
+  const q=QUIZ[qIdx];let prog="";QUIZ.forEach((_,i)=>{let cl="";if(i<qAns.length)cl=qAns[i]?'ok':'bad';prog+=`<div class="qDot ${cl}"></div>`;});
+  let opts="";q.o.forEach((o,i)=>{let cl="";if(qSel!==null){if(i===q.c)cl="correct";else if(i===qSel)cl="wrong";}opts+=`<div class="qOpt ${cl}" onclick="answerQuiz(${i})"><span class="letter">${["A","B","C","D"][i]}.</span>${o}</div>`;});
+  el.innerHTML=`<div class="qProg">${prog}</div><div class="qMeta">PREGUNTA ${qIdx+1} DE ${QUIZ.length}</div><div class="qText">${q.q}</div><div class="qOpts">${opts}</div>${qSel!==null?`<div style="text-align:center"><button class="btnPrimary" onclick="nextQuiz()">${qIdx<QUIZ.length-1?'Siguiente →':'Ver resultados'}</button></div>`:''}`;
+}
+function answerQuiz(i){if(qSel!==null)return;qSel=i;qAns.push(QUIZ[qIdx].c===i);renderQuiz();}
+function nextQuiz(){qSel=null;if(qIdx<QUIZ.length-1){qIdx++;}else{qDone=true;}renderQuiz();}
+function exitQuiz(){document.getElementById("quiz").classList.add("hidden");document.getElementById("fcAreas").classList.remove("hidden");document.getElementById("fcQuizBtns").classList.remove("hidden");renderFcAreas();}
+
+/* ============ UMBRALES GENERALES LOGIC ============ */
+let umActive="op";
+function renderUmTabs(){const t=document.getElementById("umTabs");t.innerHTML=UM_SECTIONS.map(s=>`<div class="tTab ${umActive===s.id?'active':''}" onclick="umSwitch('${s.id}')">${s.icon} ${s.label}</div>`).join("");}
+function umSwitch(id){umActive=id;document.getElementById("umSearch").value="";renderUmTabs();renderUm();}
+function renderUm(){
+  const s=UM_SECTIONS.find(x=>x.id===umActive);const q=document.getElementById("umSearch").value.toLowerCase();
+  const rows=s.rows.filter(r=>!q||r.t.toLowerCase().includes(q)||r.c.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||r.f.toLowerCase().includes(q));
+  let h=`<div class="secHead"><div class="st">${s.icon} ${s.title}</div><div class="ss">${s.sub} · ${rows.length} registros</div></div>`;
+  rows.forEach(r=>{const warn=r.u==="PROHIBIDO"||r.u==="SIEMPRE";const umcl=warn?'style="color:#ef9a9a"':`style="color:${s.accent}"`;
+    h+=`<div class="gCard"><span class="gtipo" style="background:${s.accent}18;border:1px solid ${s.accent}33;color:${s.accent}">${r.t}</span><div class="gconc">${r.c}</div><div class="gum" ${umcl}>${r.u}</div><div class="gbase">${r.b}</div><div class="gfund">${r.f}</div></div>`;});
+  if(!rows.length)h+=`<div class="placeholder">Sin resultados para "${q}"</div>`;
+  h+=`<div class="nota">ⓘ UMA 2025: $108.57 MXN/día (referencia). Montos en pesos aproximados.${umActive==="av"?" Supervisión SAT.":""}</div>`;
+  document.getElementById("umContent").innerHTML=h;
+}
+
+/* ============ ENTIDADES LOGIC ============ */
+let entTab="entidad",entSel=null,entGroup=null,entQ="";
+function isNA(v){return v==="No aplica"||v==="—"||v==="X";}
+function vClass(v){if(isNA(v))return"na";if(v==="Aplica"||v.indexOf("Sí")===0)return"ok";if(v[0]==="≥"||v[0]===">"||v.indexOf("Compra")===0||v[0]==="≤")return"um";return"normal";}
+function entFiltered(){return EALL.filter(k=>{const g=!entGroup||EGROUPS.find(x=>x.label===entGroup)?.keys.includes(k);const s=!entQ||k.toLowerCase().includes(entQ)||ENTIDADES.some((_,i)=>EDATA[k]?.[i]?.toLowerCase().includes(entQ));return g&&s;});}
+function onEntSearch(){entQ=document.getElementById("entSearch").value.toLowerCase();if(entTab==="entidad"&&entSel!==null)entRenderDetail(entSel);else if(entTab==="matrix")entRenderMatrix();}
+function entSwitch(t){entTab=t;document.getElementById("etabEnt").classList.toggle("active",t==="entidad");document.getElementById("etabMat").classList.toggle("active",t==="matrix");document.getElementById("entEntView").classList.toggle("hidden",t!=="entidad");document.getElementById("entMatView").classList.toggle("hidden",t!=="matrix");if(t==="matrix")entRenderMatrix();}
+function renderEntChips(){const c=document.getElementById("entChips");let h=`<div class="chip ${!entGroup?'active':''}" onclick="entSetGroup(null)">Todas</div>`;EGROUPS.forEach(g=>{h+=`<div class="chip ${entGroup===g.label?'active':''}" onclick="entSetGroup('${g.label}')">${g.label}</div>`;});c.innerHTML=h;}
+function entSetGroup(g){entGroup=(g===entGroup||g==="null")?null:g;if(g===null)entGroup=null;renderEntChips();if(entTab==="matrix")entRenderMatrix();else if(entSel!==null)entRenderDetail(entSel);}
+function renderEntGrid(){const g=document.getElementById("entGrid");g.innerHTML=ENTIDADES.map((e,i)=>`<div class="entBtn ${entSel===i?'selected':''}" onclick="entSelect(${i})"><div class="ename">${e}</div><div class="efund">${FUNDAMENTOS[i]}</div></div>`).join("");}
+function entSelect(i){entSel=entSel===i?null:i;renderEntGrid();if(entSel!==null)entRenderDetail(entSel);else entRenderDetailPlaceholder();}
+function entRenderDetailPlaceholder(){document.getElementById("entDetail").innerHTML=`<div class="placeholder"><span>👆</span>Selecciona una entidad<br>para ver sus obligaciones</div>`;}
+function entRenderDetail(ei){
+  const fk=entFiltered();let h=`<div class="detHeader"><h2>${ENTIDADES[ei]}</h2><p>${FUNDAMENTOS[ei]}</p></div>`;
+  EGROUPS.forEach(group=>{const gk=group.keys.filter(k=>fk.includes(k));if(!gk.length)return;h+=`<div class="groupLabel">${group.label}</div>`;gk.forEach(k=>{const v=EDATA[k]?.[ei]||"—";h+=`<div class="eCard"><div class="el">${k}</div><div class="ev ${vClass(v)}">${isNA(v)?'No aplica':v}</div></div>`;});});
+  document.getElementById("entDetail").innerHTML=h;document.getElementById("entDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function entRenderMatrix(){
+  const fk=entFiltered();let h="<thead><tr><th class='ob'>Obligación</th>";ENTIDADES.forEach((e,i)=>{h+=`<th onclick="entFromMatrix(${i})">${e}<br><span style="font-size:8px;opacity:0.5">${FUNDAMENTOS[i]}</span></th>`;});h+="</tr></thead><tbody>";
+  EGROUPS.forEach(group=>{const gk=group.keys.filter(k=>fk.includes(k));if(!gk.length)return;h+=`<tr class="grpRow"><td colspan="${ENTIDADES.length+1}">${group.label}</td></tr>`;gk.forEach(k=>{h+=`<tr><td class="ob">${k}</td>`;ENTIDADES.forEach((_,ei)=>{const v=EDATA[k]?.[ei]||"—";h+=`<td class="${vClass(v)}">${isNA(v)?'—':v}</td>`;});h+="</tr>";});});
+  h+="</tbody>";document.getElementById("entMatT").innerHTML=h;
+}
+function entFromMatrix(i){entSel=i;entSwitch("entidad");renderEntGrid();entRenderDetail(i);}
+
+/* INIT */
+goHome();
+</script>
+</body>
+</html>
